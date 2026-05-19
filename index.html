@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Friends of StakeCube</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Exo+2:wght@300;400;700;900&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:        #080c12;
+      --surface:   #0e1520;
+      --border:    #1a2840;
+      --gold:      #f0c040;
+      --gold-dim:  #a07c20;
+      --cyan:      #38c8e8;
+      --cyan-dim:  #1a6070;
+      --text:      #c8d8e8;
+      --muted:     #4a6080;
+      --mono:      'Share Tech Mono', monospace;
+      --sans:      'Exo 2', sans-serif;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ── grid overlay ── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(var(--border) 1px, transparent 1px),
+        linear-gradient(90deg, var(--border) 1px, transparent 1px);
+      background-size: 48px 48px;
+      opacity: 0.35;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ── radial glow ── */
+    body::after {
+      content: '';
+      position: fixed;
+      top: -20vh;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 80vw;
+      height: 60vh;
+      background: radial-gradient(ellipse, rgba(240,192,64,.08) 0%, transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ────────────────── NAV ────────────────── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 2.5rem;
+      height: 60px;
+      background: rgba(8,12,18,.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-logo {
+      font-family: var(--mono);
+      font-size: 1rem;
+      color: var(--gold);
+      letter-spacing: .12em;
+      text-decoration: none;
+    }
+    .nav-logo span { color: var(--cyan); }
+
+    nav ul {
+      list-style: none;
+      display: flex;
+      gap: 2rem;
+    }
+
+    nav a {
+      font-family: var(--mono);
+      font-size: .8rem;
+      color: var(--muted);
+      text-decoration: none;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      transition: color .2s;
+    }
+    nav a:hover { color: var(--cyan); }
+
+    /* ────────────────── HERO ────────────────── */
+    header {
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 6rem 2rem 4rem;
+    }
+
+    .ticker {
+      font-family: var(--mono);
+      font-size: .75rem;
+      color: var(--gold);
+      letter-spacing: .25em;
+      text-transform: uppercase;
+      margin-bottom: 2rem;
+      opacity: 0;
+      animation: fadeUp .6s .2s forwards;
+    }
+    .ticker::before {
+      content: '▶ ';
+      color: var(--cyan);
+    }
+
+    h1 {
+      font-size: clamp(3rem, 10vw, 7rem);
+      font-weight: 900;
+      line-height: .95;
+      letter-spacing: -.02em;
+      margin-bottom: 1.5rem;
+      opacity: 0;
+      animation: fadeUp .7s .4s forwards;
+    }
+
+    h1 .friends { color: var(--text); }
+    h1 .of      { display: block; font-weight: 300; font-size: .45em; color: var(--muted); letter-spacing: .3em; text-transform: uppercase; margin-bottom: .2em; }
+    h1 .scc     { color: var(--gold); position: relative; display: inline-block; }
+    h1 .scc::after {
+      content: '';
+      position: absolute;
+      bottom: -.1em; left: 0; right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, var(--gold), var(--cyan));
+      border-radius: 2px;
+    }
+
+    .tagline {
+      font-size: 1.1rem;
+      font-weight: 300;
+      color: var(--muted);
+      max-width: 520px;
+      line-height: 1.7;
+      margin-bottom: 3rem;
+      opacity: 0;
+      animation: fadeUp .7s .6s forwards;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+      justify-content: center;
+      opacity: 0;
+      animation: fadeUp .7s .8s forwards;
+    }
+
+    .btn {
+      font-family: var(--mono);
+      font-size: .85rem;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      text-decoration: none;
+      padding: .85rem 2rem;
+      border-radius: 3px;
+      transition: all .25s;
+      cursor: pointer;
+    }
+    .btn-primary {
+      background: var(--gold);
+      color: #080c12;
+      border: 2px solid var(--gold);
+      font-weight: 700;
+    }
+    .btn-primary:hover {
+      background: transparent;
+      color: var(--gold);
+      box-shadow: 0 0 24px rgba(240,192,64,.3);
+    }
+    .btn-outline {
+      background: transparent;
+      color: var(--cyan);
+      border: 2px solid var(--cyan-dim);
+    }
+    .btn-outline:hover {
+      border-color: var(--cyan);
+      box-shadow: 0 0 20px rgba(56,200,232,.2);
+    }
+
+    /* scroll indicator */
+    .scroll-hint {
+      position: absolute;
+      bottom: 2rem;
+      left: 50%;
+      transform: translateX(-50%);
+      font-family: var(--mono);
+      font-size: .7rem;
+      color: var(--muted);
+      letter-spacing: .2em;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: .5rem;
+      animation: pulse 2s infinite;
+    }
+    .scroll-hint::after {
+      content: '';
+      width: 1px;
+      height: 40px;
+      background: linear-gradient(var(--muted), transparent);
+    }
+
+    /* ────────────────── STATS ────────────────── */
+    .stats-band {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+    }
+
+    .stat {
+      padding: 2.5rem 2rem;
+      text-align: center;
+      border-right: 1px solid var(--border);
+    }
+    .stat:last-child { border-right: none; }
+
+    .stat-value {
+      font-family: var(--mono);
+      font-size: 2.2rem;
+      color: var(--gold);
+      display: block;
+      margin-bottom: .4rem;
+    }
+    .stat-label {
+      font-size: .75rem;
+      letter-spacing: .15em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    /* ────────────────── SECTIONS ────────────────── */
+    section {
+      position: relative;
+      z-index: 1;
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 6rem 2rem;
+    }
+
+    .section-tag {
+      font-family: var(--mono);
+      font-size: .7rem;
+      letter-spacing: .3em;
+      text-transform: uppercase;
+      color: var(--cyan);
+      margin-bottom: 1rem;
+    }
+
+    h2 {
+      font-size: clamp(2rem, 5vw, 3.2rem);
+      font-weight: 700;
+      line-height: 1.1;
+      margin-bottom: 1.5rem;
+    }
+
+    .section-body {
+      font-size: 1.05rem;
+      font-weight: 300;
+      color: var(--muted);
+      line-height: 1.8;
+      max-width: 640px;
+    }
+
+    /* cards */
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.5rem;
+      margin-top: 3rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 2rem;
+      transition: border-color .25s, box-shadow .25s;
+    }
+    .card:hover {
+      border-color: var(--gold-dim);
+      box-shadow: 0 4px 32px rgba(240,192,64,.06);
+    }
+
+    .card-icon {
+      font-size: 1.8rem;
+      margin-bottom: 1rem;
+    }
+
+    .card h3 {
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-bottom: .6rem;
+      color: var(--text);
+    }
+
+    .card p {
+      font-size: .9rem;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    /* ────────────────── LINKS ────────────────── */
+    .links-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1rem;
+      margin-top: 3rem;
+    }
+
+    .link-card {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 1.25rem 1.5rem;
+      text-decoration: none;
+      color: var(--text);
+      font-size: .95rem;
+      transition: all .2s;
+    }
+    .link-card:hover {
+      border-color: var(--cyan-dim);
+      color: var(--cyan);
+      transform: translateX(4px);
+    }
+    .link-card .arrow {
+      margin-left: auto;
+      color: var(--muted);
+      font-size: 1.1rem;
+      transition: color .2s;
+    }
+    .link-card:hover .arrow { color: var(--cyan); }
+
+    /* ────────────────── FOOTER ────────────────── */
+    footer {
+      position: relative;
+      z-index: 1;
+      border-top: 1px solid var(--border);
+      padding: 2.5rem 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+      background: var(--surface);
+    }
+
+    footer .foot-logo {
+      font-family: var(--mono);
+      font-size: .85rem;
+      color: var(--gold);
+    }
+
+    footer p {
+      font-family: var(--mono);
+      font-size: .75rem;
+      color: var(--muted);
+    }
+
+    /* ────────────────── ANIMATIONS ────────────────── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: .4; }
+      50%       { opacity: 1; }
+    }
+
+    /* ────────────────── RESPONSIVE ────────────────── */
+    @media (max-width: 600px) {
+      nav ul { display: none; }
+      .stat  { border-right: none; border-bottom: 1px solid var(--border); }
+      .stat:last-child { border-bottom: none; }
+      footer { flex-direction: column; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav>
+    <a class="nav-logo" href="#">FOS<span>·</span>SCC</a>
+    <ul>
+      <li><a href="#about">About</a></li>
+      <li><a href="#resources">Resources</a></li>
+      <li><a href="#links">Links</a></li>
+    </ul>
+  </nav>
+
+  <!-- HERO -->
+  <header>
+    <p class="ticker">Community · Staking · Blockchain</p>
+    <h1>
+      <span class="friends">Friends</span>
+      <span class="of">of</span>
+      <span class="scc">StakeCube</span>
+    </h1>
+    <p class="tagline">
+      An independent community hub for StakeCube (SCC) enthusiasts —
+      explorers, stakers, and builders united by the chain.
+    </p>
+    <div class="hero-actions">
+      <a class="btn btn-primary" href="#links">Explore Resources</a>
+      <a class="btn btn-outline" href="#about">Learn More</a>
+    </div>
+    <div class="scroll-hint">scroll</div>
+  </header>
+
+  <!-- STATS BAND -->
+  <div class="stats-band">
+    <div class="stat">
+      <span class="stat-value">SCC</span>
+      <span class="stat-label">Native Coin</span>
+    </div>
+    <div class="stat">
+      <span class="stat-value">PoS</span>
+      <span class="stat-label">Proof of Stake</span>
+    </div>
+    <div class="stat">
+      <span class="stat-value">Open</span>
+      <span class="stat-label">Community Driven</span>
+    </div>
+    <div class="stat">
+      <span class="stat-value">24/7</span>
+      <span class="stat-label">Network Uptime</span>
+    </div>
+  </div>
+
+  <!-- ABOUT -->
+  <section id="about">
+    <p class="section-tag">// about</p>
+    <h2>Built by the community,<br />for the community.</h2>
+    <p class="section-body">
+      Friends of StakeCube is an independent initiative dedicated to supporting
+      the SCC ecosystem. We provide tools, information, and resources to help
+      participants get the most out of the StakeCube network — from new stakers
+      to long-time node operators.
+    </p>
+    <div class="cards">
+      <div class="card">
+        <div class="card-icon">🔍</div>
+        <h3>Block Explorer</h3>
+        <p>Browse the SCC blockchain in real time — transactions, addresses, blocks, and network stats.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">🪙</div>
+        <h3>Staking Info</h3>
+        <p>Understand how Proof of Stake works on the SCC network and how to participate effectively.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">🛠️</div>
+        <h3>Open Source</h3>
+        <p>Our tools are open source and community-maintained. Contributions and feedback are always welcome.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- RESOURCES -->
+  <section id="resources" style="background: var(--surface); max-width:100%; padding: 6rem 2rem;">
+    <div style="max-width:1100px; margin:0 auto;">
+      <p class="section-tag">// resources</p>
+      <h2>Everything you need<br />in one place.</h2>
+      <p class="section-body">
+        Quick access to the most useful tools and information for navigating the SCC ecosystem.
+      </p>
+      <div class="cards" style="margin-top:3rem;">
+        <div class="card">
+          <div class="card-icon">📡</div>
+          <h3>Network Status</h3>
+          <p>Live chain stats, block height, and peer connectivity for the SCC network.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">📖</div>
+          <h3>Documentation</h3>
+          <p>Guides on setting up wallets, running a node, and participating in staking.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">💬</div>
+          <h3>Community</h3>
+          <p>Connect with other SCC holders and contributors across platforms.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LINKS -->
+  <section id="links">
+    <p class="section-tag">// links</p>
+    <h2>Quick links</h2>
+    <p class="section-body">Direct access to official and community resources.</p>
+    <div class="links-grid">
+      <a class="link-card" href="https://stakecube.net" target="_blank" rel="noopener">
+        🌐 StakeCube.net <span class="arrow">→</span>
+      </a>
+      <a class="link-card" href="#" target="_blank" rel="noopener">
+        🔍 Block Explorer <span class="arrow">→</span>
+      </a>
+      <a class="link-card" href="https://github.com" target="_blank" rel="noopener">
+        🐙 GitHub <span class="arrow">→</span>
+      </a>
+      <a class="link-card" href="https://discord.com" target="_blank" rel="noopener">
+        💬 Discord <span class="arrow">→</span>
+      </a>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <span class="foot-logo">FOS · SCC</span>
+    <p>Friends of StakeCube — Independent community project. Not affiliated with StakeCube GmbH.</p>
+    <p>friendsofstakecube.net</p>
+  </footer>
+
+</body>
+</html>
